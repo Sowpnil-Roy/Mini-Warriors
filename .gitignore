@@ -1,0 +1,21 @@
+# Godot 4 cache / imports
+.godot/
+*.translation
+
+# Builds
+build/
+*.apk
+*.aab
+*.idsig
+
+# Signing keys - NEVER commit these
+keys/
+*.keystore
+*.jks
+export_credentials.cfg
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+*.tmp

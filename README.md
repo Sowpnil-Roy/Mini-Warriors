@@ -8,7 +8,7 @@
 [![GDScript](https://img.shields.io/badge/language-GDScript-355570)](https://docs.godotengine.org/en/4.3/tutorials/scripting/gdscript/)
 [![Platform: Android](https://img.shields.io/badge/platform-Android%205.0%2B-3DDC84?logo=android&logoColor=white)](#-download)
 [![Multiplayer: LAN](https://img.shields.io/badge/multiplayer-Hotspot%20%2F%20WiFi-ff9f1c)](#-how-lan-multiplayer-works)
-[![Version](https://img.shields.io/badge/version-0.7.3-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.1.1-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **A fast 2D jetpack shooter for Android. Turn on your hotspot, invite friends, and fight. No internet needed.**
@@ -35,43 +35,31 @@
 
 ### 🚀 Gameplay
 - **Jetpack flight** with a fuel bar that refills when you land
-- **Dual-joystick controls**: left stick moves/flies/crouches, right stick aims, push it far to fire
-- **13 weapons** with **real gun artwork**: Pistol, Magnum, Uzi, TEC-9, AK-47, M4, M14, Shotgun, Sniper, Rocket Launcher, Flamethrower, Laser, Saw Gun
-- **Free-aim**: the gun rotates a full 360° to point exactly where you aim; bullets, the laser sight and the crosshair all leave the real barrel tip
-- **Right-sized guns**: each weapon is scaled to the soldier's own height and sits properly in the hand
-- **Dual wield** small guns: pick up a second Pistol, Uzi, Magnum or TEC-9
-- **3 bomb types**: frag grenade, gas grenade (poison cloud), proximity mine
-- **Melee** punch, **crouch** for steadier aim, **zoom**, and **wall climb / slide**
-- **Headshots** do 1.4× damage; the **flamethrower** sets players on fire
-- **Health regen** after 4 s, **spawn shield** for 1.6 s
-- **Weapon drops**: your 2nd gun falls to the ground when you die
-- **Kill streaks**: Double Kill, Rampage, Godlike...
+- **Dual-joystick controls**: left stick moves/flies, right stick aims, push it far to fire
+- **7 weapons**: Pistol, Uzi, AK-47, Shotgun, Sniper (zoom + laser sight), Rocket Launcher, M14
+- **Grenades** that bounce, plus **rocket blasts** with knockback
+- **Headshots** do 1.4× damage
+- **Health regen** 4 s after your last hit
+- **Spawn shield** for 1.6 s after respawn
+- **Weapon drops**: your 2nd gun falls when you die, so anyone can grab it
+- Limited ammo with reloads (the pistol never runs out)
 
 </td>
 <td width="50%" valign="top">
 
 ### 📡 Multiplayer
 - **LAN over hotspot or WiFi** with no internet or server
-- **3 modes**: Deathmatch, **Team Deathmatch** (Red vs Blue), **Survival** (everyone vs bots)
 - Up to **8 players** plus bots
-- **Auto room discovery** with **manual IP join** as a fallback
+- **Auto room discovery**: rooms appear in the Join list by themselves
+- **Manual IP join** as a fallback
 - **Join mid-match** at any time
 - **Host-authoritative** combat, so everyone sees the same result
-- Kill feed, live scoreboard, team scores, "Play again"
-
-### ⚙️ Controls
-- **Clean icon-only on-screen controls** (no text) in the classic layout: move stick bottom-left, aim/fire stick bottom-right, zoom top-left, and grenade · reload · melee grouped in the centre
-- **Weapon swap** by tapping the weapon box in the HUD; **pickup is automatic**
-- **Fully customizable**: drag, resize and toggle every button and stick, set control **opacity**, and turn on **left-hand mode**
-- Aim sensitivity, fire threshold, sound volume, laser-sight toggle, FPS counter
-
-### 🎨 Style
-- Cartoon "doodle" commandos with **10 colors and 7 hats**
-- **4 maps** with parallax backgrounds — faded mountains, grassy hills and grey rock
-- Everything drawn in code; procedural sound effects
+- **Deathmatch** with a kill limit and a time limit
+- Kill feed, live scoreboard, end-of-match results, "Play again"
 
 ### 🤖 Solo
-- **Practice mode** against bots, 3 bot levels
+- **Practice mode** against bots
+- 3 bot levels: Easy, Normal and Hard
 
 </td>
 </tr>
@@ -79,23 +67,18 @@
 
 ### 🗺 Maps
 
-| Hill Base | Crypt |
+| Outpost | Catacomb |
 |:---:|:---:|
-| <img src="docs/screenshots/map-hillbase.png" width="420"> | <img src="docs/screenshots/map-crypt.png" width="420"> |
-| Grassy hills with faded mountains, floating platforms and a sniper perch | A dark cave with stalactites and a central pillar |
-| **Skyline** | **Frost** |
-| <img src="docs/screenshots/map-skyline.png" width="420"> | <img src="docs/screenshots/map-frost.png" width="420"> |
-| City rooftops at night: jetpack across the gaps | Snowy mountain base with icy ledges and a watchtower |
+| <img src="docs/screenshots/gameplay.png" width="420"> | <img src="docs/screenshots/catacomb.png" width="420"> |
+| Daylight hills, floating platforms and a sniper perch on top | A dark cave with stalactites, tight corridors and a central pillar |
 
 ---
 
 ## 📸 Screenshots
 
-| Main menu | Customize your soldier |
+| Main menu | Host a room |
 |:---:|:---:|
-| <img src="docs/screenshots/menu.png" width="420"> | <img src="docs/screenshots/avatar.png" width="420"> |
-| **Team Deathmatch** | **Host a room** |
-| <img src="docs/screenshots/tdm.png" width="420"> | <img src="docs/screenshots/host.png" width="420"> |
+| <img src="docs/screenshots/menu.png" width="420"> | <img src="docs/screenshots/host.png" width="420"> |
 | **Room auto-discovery** | **Waiting room** |
 | <img src="docs/screenshots/join.png" width="420"> | <img src="docs/screenshots/lobby.png" width="420"> |
 | **Respawn screen** | **Match results** |
@@ -131,57 +114,32 @@ If a room doesn't show up in the list, type the **IP shown on the host's waiting
 
 ### Controls
 
-On-screen the buttons are **icons** (no words): a crosshair for zoom, a D-pad knob for the move stick, a target reticle for the aim stick, a grenade (with its count), a circular-arrow for reload and a fist for melee.
-
 | Action | 📱 Phone | 🖥 PC |
 |---|---|---|
 | Walk | Left stick ← → | `A` / `D` |
 | Jetpack | Push the left stick **up** | `W` / `Space` |
-| Crouch / dive | Push the left stick **down** | `S` |
+| Dive down | Push the left stick **down** | `S` |
 | Aim | Right stick | Mouse |
-| Shoot | Push the right stick **far** (adjustable in Settings) | Left click |
-| Melee | Fist button | `F` |
-| Switch weapon | **Tap the weapon box** in the HUD | `Q` |
-| Throw bomb | Grenade button | `G` |
-| Reload | Reload button (also auto-reloads when empty) | `R` |
-| Pick up a gun | **Automatic** — walk over it (or it swaps your 2nd slot) | `E` |
-| Zoom | Zoom button | `Z` |
+| Shoot | Push the right stick **far** | Left click |
+| Switch weapon | `SWAP` | `Q` |
+| Grenade | `BOMB` | `G` |
+| Reload | `RELOAD` | `R` |
+| Pick up / swap a gun | `PICK` (or walk over it if your 2nd slot is empty) | `E` |
 | Scoreboard | `Score` | `Tab` |
 | Menu | `Menu` / Back button | `Esc` |
-
-> 💡 The control layout is fully editable: **Settings → Edit Controls** lets you drag, resize, hide/show any button (including optional SWAP / bomb-type / pickup buttons), set the overall opacity, and switch to left-hand mode.
-
-### Game modes
-
-| Mode | Rules |
-|---|---|
-| **Deathmatch** | Everyone for themselves. First to the kill limit wins. |
-| **Team Deathmatch** | Red vs Blue, no friendly fire. First team to the kill limit wins. Players can switch teams in the waiting room. |
-| **Survival** | All humans (Red) vs a squad of tougher bots (Blue). |
 
 ### Weapons
 
 | Weapon | Damage | Fire rate | Magazine | Notes |
 |---|:---:|:---:|:---:|---|
-| Pistol | 20 | 4/s | 12 | Unlimited ammo, always in slot 1. Dual wield |
-| Magnum | 45 | 2/s | 6 | Hand cannon. Dual wield |
-| Uzi | 10 | 14/s | 35 | Close-range spray. Dual wield |
-| TEC-9 | 9 | 12/s | 32 | Close-range spray. Dual wield |
+| Pistol | 20 | 4/s | 12 | Unlimited ammo, always in slot 1 |
+| Uzi | 10 | 14/s | 35 | Close-range spray |
 | AK-47 | 17 | 9/s | 30 | All-rounder |
-| M4 | 15 | 11/s | 30 | Accurate assault rifle |
-| M14 | 34 | 3.2/s | 15 | Precise mid/long range, laser sight |
 | Shotgun | 12 × 8 | 1.3/s | 6 | Devastating up close |
 | Sniper | 95 | 0.8/s | 5 | Camera zoom + laser sight |
+| M14 | 34 | 3.2/s | 15 | Precise mid/long range |
 | Rocket | 105 (splash) | 0.7/s | 1 | Blast radius + knockback |
-| Flamethrower | 4 × 2 + burn | 18/s | 90 | Short range, sets targets on fire |
-| Laser | 34 | 2.2/s | 10 | Pierces through players, bounces off walls once |
-| Saw Gun | 48 | 1.8/s | 5 | Blades bounce off walls up to 3 times |
-
-| Bomb | Effect | Per life |
-|---|---|:---:|
-| Frag grenade | 110 splash damage, bounces, 2.6 s fuse | 3 |
-| Gas grenade | Poison cloud, 15 damage/s for 6 s | 1 |
-| Proximity mine | Sticks to walls, arms in 1 s, explodes when an enemy comes close | 1 |
+| Grenade | 110 (splash) | — | 3 per life | Bounces, 2.6 s fuse |
 
 ---
 
@@ -217,7 +175,7 @@ sequenceDiagram
     participant H as Host phone
     participant O as Other phones
     C->>H: c_state(pos, aim, shooting=true)
-    Note over H: checks cooldown + ammo,<br/>raycasts from the barrel tip,<br/>applies damage
+    Note over H: checks cooldown + ammo,<br/>raycasts the bullet,<br/>applies damage
     H-->>C: s_shot (tracer, sound)
     H-->>O: s_shot (tracer, sound)
     alt HP reaches 0
@@ -236,11 +194,11 @@ sequenceDiagram
 | Room announcement / query | Host ⇄ All | UDP broadcast + unicast | 1/s |
 | `c_state`: position, velocity, aim, fire | Client → Host | Unreliable ordered | 30/s |
 | `s_snapshot`: all players + projectiles | Host → Clients | Unreliable ordered | 20/s |
-| `c_action`: swap, reload, bomb, melee, pickup | Client → Host | Reliable | on event |
-| `s_shot`, `s_beam`, `s_explode`, `s_gas`, `s_melee` | Host → All | Unreliable / Reliable | on event |
+| `c_action`: swap, reload, grenade, pickup | Client → Host | Reliable | on event |
+| `s_shot`, `s_explode` | Host → All | Unreliable / Reliable | on event |
 | `s_kill`, `s_respawn`, `s_pickups`, `s_match_end` | Host → All | Reliable | on event |
 
-**Ports:** game `7777/udp` (ENet), discovery `7778–7779/udp`. Aim is packed as a signed 16-bit angle, so it stays exact in every direction.
+**Ports:** game `7777/udp` (ENet), discovery `7778–7779/udp`.
 
 ---
 
@@ -250,35 +208,30 @@ sequenceDiagram
 MiniWarriors/
 ├── project.godot              # Godot project config (GL Compatibility renderer)
 ├── export_presets.cfg         # Android export preset
-├── assets/
-│   └── guns/                  # 32 sliced weapon sprites (PNG)
 ├── autoload/                  # Global singletons
 │   ├── Net.gd                 # ENet host/join, player list, start match
 │   ├── Lobby.gd               # UDP room discovery
-│   ├── Settings.gd            # Saved name / sound / bot level, control layout + opacity
+│   ├── Settings.gd            # Saved name / sound / bot level + input map
 │   └── Sfx.gd                 # Procedurally generated sound effects
 ├── scenes/                    # Thin .tscn files (UI is built in code)
 ├── scripts/
 │   ├── game/
-│   │   ├── World.gd           # The match: server logic, RPCs, snapshots, drawing, muzzle math
+│   │   ├── World.gd           # The match: server logic, RPCs, snapshots, drawing
 │   │   ├── Player.gd          # Movement, jetpack, soldier drawing
-│   │   ├── Weapons.gd         # Weapon stats + sprite drawing/scaling  ← add guns here
-│   │   ├── GunAnchors.gd      # Auto-detected grip + muzzle point per gun sprite
+│   │   ├── Weapons.gd         # Weapon stats + gun drawings  ← add guns here
 │   │   ├── Maps.gd            # Map data                     ← add maps here
-│   │   ├── MapArt.gd          # Map visuals, mountains + parallax backgrounds
 │   │   ├── BotBrain.gd        # Bot AI
-│   │   └── Fx.gd              # Tracers, sparks, blood, explosions
+│   │   ├── Fx.gd              # Tracers, sparks, blood, explosions
+│   │   └── DrawLayer.gd       # Callback-based drawing node
 │   └── ui/
 │       ├── MainMenu.gd · HostMenu.gd · JoinMenu.gd · WaitingRoom.gd
-│       ├── AvatarMenu.gd · SettingsMenu.gd · ControlEditor.gd
-│       ├── HUD.gd             # Bars, ammo, kill feed, scoreboard, tap-to-swap
-│       ├── TouchControls.gd   # Floating dual joysticks + icon buttons
+│       ├── HUD.gd             # Bars, ammo, kill feed, scoreboard, menus
+│       ├── TouchControls.gd   # Floating dual joysticks + buttons
 │       └── UI.gd              # Styled UI helpers
-├── dev/                       # Dev scenes: check_scripts, MapPreview, HandCheck, AimCheck
 └── docs/                      # Banner, screenshots, gif
 ```
 
-The soldiers, maps and effects are drawn in code; the guns use sprite art under `assets/guns/`. That keeps the project small and easy to change.
+Everything is drawn in code: no sprite sheets and no audio files. That keeps the project small and easy to change.
 
 ---
 
@@ -318,26 +271,24 @@ Pass these after `--` when running from the command line:
 |---|---|
 | `--auto-practice` | Jump straight into a bot match |
 | `--auto-host` / `--auto-join=IP` | Host or join automatically |
-| `--auto-tdm` / `--auto-survival` | Start a team match (`--map=N`, `--bots=N`) |
-| `--ff` / `--lowgrav` / `--inffuel` / `--startgun=N` | Match modifiers for testing |
 | `--demo` | The local player is driven by the bot AI (for recording) |
 | `--touch` | Show the touch controls on PC |
 | `--debug-log` | Print match state every 2 s |
-| `--shot=SEC:PATH` / `--quit-after=SEC` | Save a screenshot / quit after N seconds |
+| `--shot=SEC:PATH` | Save a screenshot |
 
 ---
 
 ## 🧩 Extending the game
 
-**Add a weapon:** add one entry to `DEFS` in `scripts/game/Weapons.gd`, drop its sprite in `assets/guns/`, and map it in `GUN_FILE`. `len` sets the drawn length (the gun is scaled to the character automatically); grip and muzzle points are read from `GunAnchors.gd`.
+**Add a weapon:** add one entry to `DEFS` in `scripts/game/Weapons.gd` and a drawing case in `draw_gun()`.
 
 ```gdscript
-{"name": "Minigun", "kind": "hit", "dmg": 8, "rate": 20.0, "mag": 100, "reserve": 2,
- "reload": 3.0, "spread": 0.08, "pellets": 1, "range": 1100.0, "zoom": 1.1, "len": 50.0,
- "snd": "smg", "kick": 15.0, "dual": false},
+{"name": "Laser", "dmg": 25, "rate": 6.0, "mag": 20, "reserve": 3, "reload": 1.5,
+ "spread": 0.0, "pellets": 1, "range": 1800.0, "zoom": 1.2, "len": 44.0,
+ "snd": "rifle", "proj": false, "kick": 20.0},
 ```
 
-**Add a map:** add a function in `scripts/game/Maps.gd` that returns solids (polygons), spawn points, team spawns, pickup spots and a theme. Add its name to `NAMES`, then run `dev/MapPreview.tscn` to check spawns and take preview screenshots.
+**Add a map:** add a function in `scripts/game/Maps.gd` that returns solids (polygons), spawn points, pickup spots and colors. Then add its name to `NAMES`.
 
 ---
 
@@ -347,19 +298,13 @@ Pass these after `--` when running from the command line:
 - [x] 7 weapons, grenades, rockets
 - [x] Hotspot/WiFi LAN multiplayer with auto discovery
 - [x] Bots + practice mode
-- [x] Team Deathmatch + Survival
-- [x] Melee, crouch, zoom, dual wield
-- [x] 13 weapons, 3 bomb types
-- [x] 4 maps with parallax backgrounds
-- [x] Character customization (colors, hats, gun skins)
-- [x] Realistic scenery lighting + match modifiers
-- [x] Settings: full control editor, sensitivity, volume, opacity
-- [x] Wall climb / slide
-- [x] Real weapon sprite art + character-sized, correctly-aimed guns
-- [x] Clean icon-only Mini Militia-style control layout
+- [x] 2 maps
+- [ ] Team Deathmatch (Red vs Blue)
+- [ ] Melee attack
+- [ ] More maps
+- [ ] Character customization (colors, helmets)
+- [ ] Settings: joystick size and sensitivity
 - [ ] Capture the Flag
-- [ ] More maps and a map editor
-- [ ] Full sprite-rigged soldier art
 - [ ] Online play
 
 ---
@@ -383,18 +328,11 @@ Room list e room na ashle host er screen e je IP lekha ache (jemon `192.168.43.1
 
 **Ekla practice:** Main menu → **Practice (Bots)**.
 
-**Control (sob button ekhon icon, kono lekha nai):**
-- Bam joystick (D-pad icon): hata, upore tanle jetpack, niche tanle bosha (crouch)
-- Dan joystick (target icon): aim, beshi tanle guli
-- Grenade icon = bomb, reload icon (golakar tir) = reload, musti (fist) icon = melee, uporer crosshair = zoom
-- Gun change korte **uporer weapon box e tap** koro; gun er upor diye gelei **auto pick** hoy
-- Same choto gun (Pistol/Uzi/Magnum/TEC-9) duita tulle dual wield
-
-**Control customize:** Settings → Edit Controls — protita button/stick drag kore sorano, boro-choto kora, on/off, opacity kom-beshi, ar left-hand mode — **sob kichu changeable**.
-
-**Mode:** Deathmatch (sobai sobar against e), Team Deathmatch (Red vs Blue), Survival (sob manush vs bot).
-
-**Customize:** Main menu → Customize e rong ar tupi/helmet bachai koro.
+**Control:**
+- Bam joystick: hata, upore tanle jetpack
+- Dan joystick: aim, beshi tanle guli
+- `SWAP` gun change, `BOMB` grenade, `RELOAD`, `PICK` gun tola
+- 2nd slot khali thakle gun er upor diye gelei auto pick hobe
 
 </details>
 
@@ -416,7 +354,7 @@ Please test with at least one host and one client before submitting multiplayer 
 
 Released under the [MIT License](LICENSE).
 
-*Mini Warriors is an independent fan-made game inspired by classic 2D jetpack shooters. All code and sounds are original. It is not affiliated with any other game or company.*
+*Mini Warriors is an independent fan-made game inspired by classic 2D jetpack shooters. All code, art and sounds are original. It is not affiliated with any other game or company.*
 
 <div align="center">
 

@@ -6,12 +6,25 @@ signal join_result(ok: bool, message: String)
 
 const PORT := 7777
 const MAX_CLIENTS := 7          # + host = 8 humans
-const PROTOCOL := "miniwarriors-0.1"
+const PROTOCOL := "miniwarriors-0.4"
 const BOT_ID_BASE := 1000
+const Maps = preload("res://scripts/game/Maps.gd")
+const Look = preload("res://scripts/game/Look.gd")
 const BOT_NAMES := ["Rahim", "Karim", "Sumon", "Tanvir", "Nadia", "Joy", "Mitu", "Rafi", "Shuvo", "Lima"]
 
-var players := {}   # id -> {name, color, bot}
-var settings := {"room": "Room", "map": 0, "kill_limit": 20, "time_limit": 300, "bots": 0}
+const MODE_FFA := 0
+const MODE_TDM := 1
+const MODE_CTF := 2
+const MODE_NAMES := ["Deathmatch", "Team Deathmatch", "Capture the Flag"]
+const MODE_SHORT := ["DM", "TDM", "CTF"]
+const TEAM_NAMES := ["RED", "BLUE"]
+## Score limit choices per mode (kills for DM, team kills for TDM, captures for CTF).
+const LIMITS := [[10, 20, 30, 50], [25, 50, 75, 100], [3, 5, 7, 10]]
+const LIMIT_LABELS := ["Kill limit", "Team kills", "Captures"]
+
+var players := {}   # id -> {name, color, hat, team, bot}
+## kill_limit is the score limit for the current mode (see LIMITS).
+var settings := {"room": "Room", "map": 0, "mode": MODE_FFA, "kill_limit": 20, "time_limit": 300, "bots": 0}
 var in_game := false
 var last_message := ""  # shown on main menu (e.g. "Host disconnected")
 
@@ -29,6 +42,10 @@ func _dev_args() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a == "--auto-practice":
 			start_practice(5)
+		elif a.begins_with("--practice="):
+			# --practice=MODE:MAP  e.g. --practice=2:4 is Capture the Flag on Skyline
+			var pm: PackedStringArray = a.substr(11).split(":")
+			start_practice(5, int(pm[0]), int(pm[1]) if pm.size() > 1 else -1)
 		elif a == "--auto-catacomb":
 			host_game("Cave test")
 			settings["map"] = 1
@@ -41,11 +58,19 @@ func _dev_args() -> void:
 		elif a == "--short-match":
 			start_practice(4)
 			settings["time_limit"] = 6
+		elif a.begins_with("--host-only"):
+			# Host a room and stay in the waiting room (for UI work). --host-only=MODE
+			host_game("Test room")
+			update_settings({"mode": int(a.split("=")[1]) if "=" in a else MODE_FFA})
+			set_bot_count(3)
+			get_tree().change_scene_to_file.call_deferred("res://scenes/WaitingRoom.tscn")
 		elif a == "--auto-host":
 			host_game("Test room")
 			set_bot_count(3)
 			await get_tree().create_timer(3.0).timeout
 			start_game()
+		elif a.begins_with("--time="):
+			settings["time_limit"] = int(a.substr(7))  # put after --practice / --auto-host
 		elif a.begins_with("--auto-join="):
 			join_game(a.split("=")[1])
 		elif a.begins_with("--shot="):
@@ -74,6 +99,8 @@ func _notification(what: int) -> void:
 					hud.call("_open_menu")
 			"MainMenu":
 				get_tree().quit()
+			"Customize", "SettingsMenu":
+				get_tree().change_scene_to_file("res://scenes/MainMenu.tscn")
 			_:
 				leave(true)
 
@@ -92,6 +119,12 @@ func my_id() -> int:
 func is_host() -> bool:
 	return is_online() and multiplayer.is_server()
 
+func mode() -> int:
+	return int(settings.get("mode", MODE_FFA))
+
+func is_team_mode() -> bool:
+	return mode() != MODE_FFA
+
 # ---------------------------------------------------------------- host / join
 
 func host_game(room_name: String) -> int:
@@ -103,7 +136,7 @@ func host_game(room_name: String) -> int:
 	multiplayer.multiplayer_peer = peer
 	settings["room"] = room_name
 	players.clear()
-	players[1] = {"name": Settings.player_name, "color": 0, "bot": false}
+	players[1] = {"name": Settings.player_name, "color": Settings.color_idx, "hat": Settings.hat, "team": 0, "bot": false}
 	in_game = false
 	Lobby.start_advertising(_room_info)
 	players_changed.emit()
@@ -134,7 +167,7 @@ func _room_info() -> Dictionary:
 		if not players[id]["bot"]:
 			humans += 1
 	return {"n": settings["room"], "p": humans, "mx": MAX_CLIENTS + 1, "g": in_game,
-		"map": settings["map"], "port": PORT}
+		"map": settings["map"], "md": mode(), "port": PORT}
 
 # ---------------------------------------------------------------- events
 
@@ -151,10 +184,10 @@ func _on_connected() -> void:
 
 func _on_connection_failed() -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
-	join_result.emit(false, "Connect hoy nai. IP thik ache? Same hotspot/WiFi te acho?")
+	join_result.emit(false, "Could not connect. Is the IP right? Are you on the same hotspot/WiFi?")
 
 func _on_server_disconnected() -> void:
-	last_message = "Host er sathe connection kete geche."
+	last_message = "Lost the connection to the host."
 	leave(true)
 
 # ---------------------------------------------------------------- RPCs
@@ -165,7 +198,7 @@ func register(pname: String, protocol: String) -> void:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if protocol != PROTOCOL:
-		_kick(id, "Game version mile nai. Sobai same APK use koro.")
+		_kick(id, "Game version mismatch. Everyone needs the same version.")
 		return
 	var humans := 0
 	for pid in players:
@@ -174,7 +207,9 @@ func register(pname: String, protocol: String) -> void:
 	if humans > MAX_CLIENTS:
 		_kick(id, "Room full.")
 		return
-	players[id] = {"name": _unique_name(pname.strip_edges().left(14)), "color": _free_color(), "bot": false}
+	players[id] = {"name": _unique_name(pname.strip_edges().left(14)), "color": _free_color(), "hat": 0,
+		"team": _smaller_team(id), "bot": false}
+	_rebalance_bots()
 	_broadcast_players()
 	welcome.rpc_id(id)
 	if in_game:
@@ -193,7 +228,67 @@ func kicked(reason: String) -> void:
 
 @rpc("authority", "reliable")
 func welcome() -> void:
+	set_look.rpc_id(1, Settings.color_idx, Settings.hat)
 	join_result.emit(true, "")
+
+## Client -> host: my soldier's color and hat.
+@rpc("any_peer", "reliable")
+func set_look(color: int, hat: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if not players.has(id):
+		return
+	var used := false
+	for pid in players:
+		if pid != id and int(players[pid]["color"]) == color:
+			used = true
+	if not used:
+		players[id]["color"] = clampi(color, 0, 9)
+	players[id]["hat"] = clampi(hat, 0, Look.NAMES.size() - 1)
+	_broadcast_players()
+
+## Ask to join a team (waiting room only).
+func choose_team(team: int) -> void:
+	if multiplayer.is_server():
+		_set_team(1, team)
+	else:
+		request_team.rpc_id(1, team)
+
+@rpc("any_peer", "reliable")
+func request_team(team: int) -> void:
+	if multiplayer.is_server():
+		_set_team(multiplayer.get_remote_sender_id(), team)
+
+func _set_team(id: int, team: int) -> void:
+	if in_game or not players.has(id):
+		return
+	players[id]["team"] = clampi(team, 0, 1)
+	_rebalance_bots()
+	_broadcast_players()
+
+## Team with fewer human players (ties go to RED).
+func _smaller_team(skip_id: int = -1) -> int:
+	var n := [0, 0]
+	for pid in players:
+		if pid != skip_id and not players[pid]["bot"]:
+			n[int(players[pid].get("team", 0)) & 1] += 1
+	return 0 if n[0] <= n[1] else 1
+
+## Puts bots on whichever team is short, so teams stay even.
+func _rebalance_bots() -> void:
+	var n := [0, 0]
+	var bot_ids := []
+	for pid in players:
+		if players[pid]["bot"]:
+			bot_ids.append(pid)
+		else:
+			n[int(players[pid].get("team", 0)) & 1] += 1
+	bot_ids.sort()
+	for b in bot_ids:
+		var t := 0 if n[0] <= n[1] else 1
+		players[b]["team"] = t
+		n[t] += 1
 
 @rpc("authority", "reliable")
 func set_players(p: Dictionary, s: Dictionary, g: bool) -> void:
@@ -242,7 +337,9 @@ func set_bot_count(n: int) -> void:
 	var names := BOT_NAMES.duplicate()
 	names.shuffle()
 	for i in settings["bots"]:
-		players[BOT_ID_BASE + i] = {"name": "Bot " + names[i % names.size()], "color": _free_color(), "bot": true}
+		players[BOT_ID_BASE + i] = {"name": "Bot " + names[i % names.size()], "color": _free_color(),
+			"hat": randi() % Look.NAMES.size(), "team": 0, "bot": true}
+	_rebalance_bots()
 	_broadcast_players()
 
 func update_settings(s: Dictionary) -> void:
@@ -250,6 +347,7 @@ func update_settings(s: Dictionary) -> void:
 		return
 	for k in s:
 		settings[k] = s[k]
+	_rebalance_bots()
 	_broadcast_players()
 
 func start_game() -> void:
@@ -266,11 +364,15 @@ func start_game_rpc() -> void:
 	get_tree().change_scene_to_file("res://scenes/World.tscn")
 
 ## Practice mode: host a local game with bots and jump straight in.
-func start_practice(bots: int) -> int:
+## map_idx -1 picks a random map.
+func start_practice(bots: int, game_mode: int = MODE_FFA, map_idx: int = -1) -> int:
 	var err := host_game(Settings.player_name + " (practice)")
 	if err != OK:
 		return err
-	settings["kill_limit"] = 25
+	game_mode = clampi(game_mode, 0, MODE_NAMES.size() - 1)
+	settings["mode"] = game_mode
+	settings["map"] = map_idx if map_idx >= 0 else randi() % Maps.NAMES.size()
+	settings["kill_limit"] = [25, 50, 5][game_mode]
 	settings["time_limit"] = 600
 	set_bot_count(bots)
 	start_game()

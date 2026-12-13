@@ -8,7 +8,7 @@
 [![GDScript](https://img.shields.io/badge/language-GDScript-355570)](https://docs.godotengine.org/en/4.3/tutorials/scripting/gdscript/)
 [![Platform: Android](https://img.shields.io/badge/platform-Android%205.0%2B-3DDC84?logo=android&logoColor=white)](#-download)
 [![Multiplayer: LAN](https://img.shields.io/badge/multiplayer-Hotspot%20%2F%20WiFi-ff9f1c)](#-how-lan-multiplayer-works)
-[![Version](https://img.shields.io/badge/version-0.1.1-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.4.3-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **A fast 2D jetpack shooter for Android. Turn on your hotspot, invite friends, and fight. No internet needed.**
@@ -36,8 +36,13 @@
 ### 🚀 Gameplay
 - **Jetpack flight** with a fuel bar that refills when you land
 - **Dual-joystick controls**: left stick moves/flies, right stick aims, push it far to fire
-- **7 weapons**: Pistol, Uzi, AK-47, Shotgun, Sniper (zoom + laser sight), Rocket Launcher, M14
-- **Grenades** that bounce, plus **rocket blasts** with knockback
+- **Straight shots**: bullets fly exactly along the barrel and the laser sight
+- **Custom controls**: move and resize every stick, button and HUD panel; zoom out up to 2x
+- **14 weapons**: Pistol, Uzi, AK-47, Shotgun, Sniper, Rocket Launcher, M14, Bullpup, Burst Rifle,
+  Heavy Sniper, Minigun, Flamethrower, Grenade Launcher, Railgun
+- **Knife** for close-range kills (55 damage)
+- **4 grenade types**: Frag, Sticky, Toxic gas, Mine, plus **rocket blasts** with knockback
+- **Items**: Medkit, Armor, Fuel Cell (unlimited jetpack)
 - **Headshots** do 1.4× damage
 - **Health regen** 4 s after your last hit
 - **Spawn shield** for 1.6 s after respawn
@@ -54,11 +59,12 @@
 - **Manual IP join** as a fallback
 - **Join mid-match** at any time
 - **Host-authoritative** combat, so everyone sees the same result
-- **Deathmatch** with a kill limit and a time limit
+- **3 game modes**: Deathmatch, Team Deathmatch (Red vs Blue) and Capture the Flag
+- No friendly fire in team modes, and you pick your team in the waiting room
 - Kill feed, live scoreboard, end-of-match results, "Play again"
 
 ### 🤖 Solo
-- **Practice mode** against bots
+- **Practice mode** against bots, in any game mode
 - 3 bot levels: Easy, Normal and Hard
 
 </td>
@@ -67,10 +73,19 @@
 
 ### 🗺 Maps
 
-| Outpost | Catacomb |
+Every map has hand-drawn scenery in code: 3-4 parallax layers, trees with layered leaves,
+animated water, torches, smoke and weather.
+
+| Sundarban | Ruins |
 |:---:|:---:|
-| <img src="docs/screenshots/gameplay.png" width="420"> | <img src="docs/screenshots/catacomb.png" width="420"> |
-| Daylight hills, floating platforms and a sniper perch on top | A dark cave with stalactites, tight corridors and a central pillar |
+| <img src="docs/screenshots/sundarban.png" width="420"> | <img src="docs/screenshots/ruins.png" width="420"> |
+| Mangrove forest by day: giant trees, stilt roots, plank walkways and a river in the middle | A terracotta temple at night: torches, broken pillars, vines and fireflies |
+| **Foundry** | **Frostbite** |
+| <img src="docs/screenshots/foundry.png" width="420"> | <img src="docs/screenshots/frostbite.png" width="420"> |
+| Steel catwalks, furnaces, chimneys and a sunken middle pit | Snowy pines, log cabins, ice blocks and falling snow |
+| **Skyline** | **Soldier screen** |
+| <img src="docs/screenshots/skyline.png" width="420"> | <img src="docs/screenshots/customize.png" width="420"> |
+| Rooftops at sunset: lit windows, water towers, traffic below | Pick your color and character |
 
 ---
 
@@ -121,12 +136,16 @@ If a room doesn't show up in the list, type the **IP shown on the host's waiting
 | Dive down | Push the left stick **down** | `S` |
 | Aim | Right stick | Mouse |
 | Shoot | Push the right stick **far** | Left click |
-| Switch weapon | `SWAP` | `Q` |
-| Grenade | `BOMB` | `G` |
-| Reload | `RELOAD` | `R` |
-| Pick up / swap a gun | `PICK` (or walk over it if your 2nd slot is empty) | `E` |
-| Scoreboard | `Score` | `Tab` |
-| Menu | `Menu` / Back button | `Esc` |
+| Switch weapon | Tap the weapon panel (top-right) | `Q` |
+| Grenade | Grenade button (next to the left stick) | `G` |
+| Knife | Knife button (next to the right stick) | `F` / `V` / Right click |
+| Reload | Reload button (top-right) | `R` |
+| Pick up / swap a gun | Pick-up button (or walk over it if your 2nd slot is empty) | `E` |
+| Zoom out (1x / 1.5x / 2x) | Zoom button (top-left) | `Z` |
+| Scoreboard | Scores button (top-left) | `Tab` |
+| Menu | Pause button on the health panel / Back button | `Esc` |
+
+Every stick, button and HUD panel can be moved and resized in **Settings → Controls layout → Customize**.
 
 ### Weapons
 
@@ -138,8 +157,31 @@ If a room doesn't show up in the list, type the **IP shown on the host's waiting
 | Shotgun | 12 × 8 | 1.3/s | 6 | Devastating up close |
 | Sniper | 95 | 0.8/s | 5 | Camera zoom + laser sight |
 | M14 | 34 | 3.2/s | 15 | Precise mid/long range |
-| Rocket | 105 (splash) | 0.7/s | 1 | Blast radius + knockback |
-| Grenade | 110 (splash) | — | 3 per life | Bounces, 2.6 s fuse |
+| Rocket | 105 (splash) | 0.7/s | 1 | Blast radius + knockback, you move a bit slower |
+| Bullpup | 15 | 11/s | 32 | Fast, compact assault rifle |
+| Burst Rifle | 24 | 3-round bursts | 30 | Accurate at mid range |
+| Heavy Sniper | 135 | 0.5/s | 4 | One-shot kill, goes through 1 player, big zoom |
+| Minigun | 7 | up to 22/s | 150 | Spins up first; you walk slowly while holding it |
+| Flamethrower | 3 × 2 | 14/s | 90 | Short range, sets enemies on fire (12 dmg/s for 2.5 s) |
+| Grenade Launcher | 85 (splash) | 1.3/s | 6 | Arcing shells: bounce once, burst on contact with a player |
+| Railgun | 90 | 0.55/s | 4 | Beam goes through every player (walls stop it) |
+
+**Grenades** (`G` / `BOMB`, 3 per life; grab a grenade pack to switch type):
+
+| Grenade | Effect |
+|---|---|
+| Frag | 110 splash damage, bounces, 2.6 s fuse (the default) |
+| Sticky | Sticks to walls or players, blows up after 2 s |
+| Toxic | Bursts into a green gas cloud: 18 dmg/s for 6 s |
+| Mine | Sticks where it lands, arms after 1 s, blows up when an enemy comes close |
+
+**Items** (used automatically when you walk over them, respawn after 22 s):
+
+| Item | Effect |
+|---|---|
+| Medkit | +60 HP and puts out fire |
+| Armor | +50 armor (max 100): absorbs 60% of incoming damage |
+| Fuel Cell | Unlimited jetpack for 10 s (blue flame) |
 
 ---
 
@@ -211,27 +253,45 @@ MiniWarriors/
 ├── autoload/                  # Global singletons
 │   ├── Net.gd                 # ENet host/join, player list, start match
 │   ├── Lobby.gd               # UDP room discovery
-│   ├── Settings.gd            # Saved name / sound / bot level + input map
-│   └── Sfx.gd                 # Procedurally generated sound effects
+│   ├── Settings.gd            # Saved name / sound / bot level / controls layout + input map
+│   ├── Sfx.gd                 # Procedurally generated sound effects
+│   └── DevReload.gd           # --live preview: reloads changed scripts/scenes
+├── icon.png                   # App icon (made by art/make_icons.gd)
+├── art/                       # Logo source art + icon/banner scripts (not exported)
+├── assets/                    # Launcher icons, logo emblem, fonts (OFL), map thumbnails
 ├── scenes/                    # Thin .tscn files (UI is built in code)
 ├── scripts/
 │   ├── game/
 │   │   ├── World.gd           # The match: server logic, RPCs, snapshots, drawing
 │   │   ├── Player.gd          # Movement, jetpack, soldier drawing
 │   │   ├── Weapons.gd         # Weapon stats + gun drawings  ← add guns here
-│   │   ├── Maps.gd            # Map data                     ← add maps here
+│   │   ├── Look.gd            # Soldier looks, hats, hand grips per gun
+│   │   ├── Shapes.gd          # Shared drawing shapes
+│   │   ├── Maps.gd            # Map layouts                  ← add maps here
+│   │   ├── Scenery.gd         # Sky, parallax backgrounds, terrain art, water, weather
+│   │   ├── Props.gd           # Trees, bushes, rocks, lamps, torches (drawing helpers)
 │   │   ├── BotBrain.gd        # Bot AI
 │   │   ├── Fx.gd              # Tracers, sparks, blood, explosions
 │   │   └── DrawLayer.gd       # Callback-based drawing node
 │   └── ui/
 │       ├── MainMenu.gd · HostMenu.gd · JoinMenu.gd · WaitingRoom.gd
+│       ├── Customize.gd       # Soldier screen: color + character
+│       ├── SettingsMenu.gd    # Name, sound, bot level, fire sensitivity, controls
+│       ├── DesignGallery.gd   # Dev screen: all soldiers and guns (live preview)
+│       ├── MapViewer.gd       # Dev screen: tour any map's scenery (live preview)
+│       ├── UI.gd              # UI kit: fonts, colors, buttons, panels, chips, steppers
+│       ├── Icons.gd           # Icons drawn in code
+│       ├── Backdrop.gd        # Animated map scenery behind the menus
+│       ├── Logo.gd            # Logo: emblem + 3D block-letter title
 │       ├── HUD.gd             # Bars, ammo, kill feed, scoreboard, menus
-│       ├── TouchControls.gd   # Floating dual joysticks + buttons
-│       └── UI.gd              # Styled UI helpers
+│       ├── TouchControls.gd   # Dual joysticks + buttons placed by the saved layout
+│       ├── Layout.gd          # Default place / size of every control and HUD panel
+│       ├── HudDraw.gd         # Top HUD panels (health/jet, weapon)
+│       └── ControlsEditor.gd  # Drag / resize controls, saved in Settings
 └── docs/                      # Banner, screenshots, gif
 ```
 
-Everything is drawn in code: no sprite sheets and no audio files. That keeps the project small and easy to change.
+Everything in the game is drawn in code (only the logo emblem and map thumbnails are images): no sprite sheets and no audio files. That keeps the project small and easy to change.
 
 ---
 
@@ -241,7 +301,7 @@ Everything is drawn in code: no sprite sheets and no audio files. That keeps the
 1. Install **[Godot 4.3](https://godotengine.org/download/archive/4.3-stable/)** (standard version, not .NET).
 2. Clone the repo:
    ```bash
-   git clone https://github.com/<your-username>/MiniWarriors.git
+   git clone https://github.com/Sowpnil-Roy/Mini-Warriors.git
    ```
 3. In Godot, click **Import**, choose `project.godot`, then press **F5**.
 
@@ -270,6 +330,11 @@ Pass these after `--` when running from the command line:
 | Flag | What it does |
 |---|---|
 | `--auto-practice` | Jump straight into a bot match |
+| `--live` | Live preview: reloads the screen when a `.gd`/`.tscn` file changes (use with `--scene=res://scenes/DesignGallery.tscn` for soldiers and guns, or `--scene=res://scenes/MapViewer.tscn` for maps) |
+| `--map=N` / `--view=X,Y,ZOOM` | Map Viewer: open map N (0-4) / fix the camera |
+| `--host-only[=MODE]` | Host a room with 3 bots and stay in the waiting room |
+| `--hud-menu` / `--hud-scores` | Open the pause menu / scoreboard when a match starts |
+| `--practice=MODE:MAP` | Bot match in a given mode (0 DM, 1 TDM, 2 CTF) and map (0-4) |
 | `--auto-host` / `--auto-join=IP` | Host or join automatically |
 | `--demo` | The local player is driven by the bot AI (for recording) |
 | `--touch` | Show the touch controls on PC |
@@ -280,7 +345,7 @@ Pass these after `--` when running from the command line:
 
 ## 🧩 Extending the game
 
-**Add a weapon:** add one entry to `DEFS` in `scripts/game/Weapons.gd` and a drawing case in `draw_gun()`.
+**Add a weapon:** add one entry to `DEFS` in `scripts/game/Weapons.gd`, a drawing in `draw_gun()` and the hand positions in `GRIPS` in `scripts/game/Look.gd`.
 
 ```gdscript
 {"name": "Laser", "dmg": 25, "rate": 6.0, "mag": 20, "reserve": 3, "reload": 1.5,
@@ -288,23 +353,22 @@ Pass these after `--` when running from the command line:
  "snd": "rifle", "proj": false, "kick": 20.0},
 ```
 
-**Add a map:** add a function in `scripts/game/Maps.gd` that returns solids (polygons), spawn points, pickup spots and colors. Then add its name to `NAMES`.
+**Add a map:** add a function in `scripts/game/Maps.gd` that returns solids (polygons), spawn points, pickup spots, colors and a `style`. Then add its name to `NAMES`. The `style` picks the scenery in `scripts/game/Scenery.gd` (`mangrove`, `ruins`, `factory`, `snow`, `city`). Open the Map Viewer with `--live` to see it while you work.
 
 ---
 
 ## 🗺 Roadmap
 
 - [x] Jetpack movement + dual joystick
-- [x] 7 weapons, grenades, rockets
+- [x] 14 weapons, 4 grenade types, items (medkit, armor, fuel cell)
 - [x] Hotspot/WiFi LAN multiplayer with auto discovery
 - [x] Bots + practice mode
-- [x] 2 maps
-- [ ] Team Deathmatch (Red vs Blue)
-- [ ] Melee attack
-- [ ] More maps
-- [ ] Character customization (colors, helmets)
-- [ ] Settings: joystick size and sensitivity
-- [ ] Capture the Flag
+- [x] 5 maps with parallax scenery
+- [x] Team Deathmatch (Red vs Blue)
+- [x] Melee attack (knife)
+- [x] Character customization (colors, hats)
+- [x] Settings: fire sensitivity, sound, and a Controls editor (move / resize every button, stick and panel)
+- [x] Capture the Flag
 - [ ] Online play
 
 ---
@@ -331,8 +395,18 @@ Room list e room na ashle host er screen e je IP lekha ache (jemon `192.168.43.1
 **Control:**
 - Bam joystick: hata, upore tanle jetpack
 - Dan joystick: aim, beshi tanle guli
-- `SWAP` gun change, `BOMB` grenade, `RELOAD`, `PICK` gun tola
+- Upore dan dike weapon panel e tap korle gun change, joystick er pashe Grenade ar Knife button, Reload upore dane, Zoom ar Scores upore bame, Pick-up button e gun tola
+
+**Mode:** Deathmatch (sobai sobar against e), Team Deathmatch (RED vs BLUE), Capture the Flag (enemy flag churi kore nijer base e ano, kintu nijer flag base e thakte hobe).
+
+**Soldier:** Main menu → **Soldier** e color ar hat bechhe nao. **Settings → Controls layout → Customize** e sob button, joystick ar panel tene sorano ar boro-choto kora jay.
 - 2nd slot khali thakle gun er upor diye gelei auto pick hobe
+
+**Gun:** 14 ta gun. Minigun ghurte ghurte druto chole (dhore thakle tumi dhire hato), Flamethrower e agun lage, Railgun er beam deyal chara sob bhed kore, Heavy Sniper ek gulite mare.
+
+**Grenade:** Frag (normal), Sticky (deyale/gaye lege thake), Toxic (sobuj gas er megh), Mine (enemy kache ele fete). Grenade pack er upor diye hete gele type bodlay.
+
+**Item:** Medkit (+60 HP), Armor (+50, damage kome), Fuel Cell (10 second unlimited jetpack). Hete gelei nijei tule nibe.
 
 </details>
 
@@ -354,7 +428,9 @@ Please test with at least one host and one client before submitting multiplayer 
 
 Released under the [MIT License](LICENSE).
 
-*Mini Warriors is an independent fan-made game inspired by classic 2D jetpack shooters. All code, art and sounds are original. It is not affiliated with any other game or company.*
+Fonts: [Russo One](https://fonts.google.com/specimen/Russo+One) and [Rajdhani](https://fonts.google.com/specimen/Rajdhani), both under the SIL Open Font License 1.1 (see `assets/fonts/`).
+
+*Mini Warriors is an independent fan-made game inspired by classic 2D jetpack shooters. All code, art and sounds are original (fonts are open-licensed, see above). It is not affiliated with any other game or company.*
 
 <div align="center">
 

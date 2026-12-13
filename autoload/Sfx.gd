@@ -22,6 +22,23 @@ func _ready() -> void:
 	sounds["death"] = _sweep(0.45, 400.0, 80.0, 0.5)
 	sounds["throw"] = _shot(0.15, 25.0, 0.6, 0.0, 0.0, 0.35)
 	sounds["bounce"] = _tone(0.05, 250.0, 70.0, 0.25)
+	sounds["swish"] = _shot(0.2, 14.0, 0.85, 0.0, 0.0, 0.4)
+	sounds["stab"] = _shot(0.12, 30.0, 0.25, 140.0, 0.5, 0.6)
+	sounds["flag_take"] = _arp([523.0, 659.0, 784.0], 0.09, 0.35)
+	sounds["flag_return"] = _arp([784.0, 659.0, 523.0], 0.09, 0.3)
+	sounds["capture"] = _arp([523.0, 659.0, 784.0, 1047.0], 0.12, 0.4)
+	sounds["bullpup"] = _shot(0.2, 22.0, 0.35, 140.0, 0.35, 0.75)
+	sounds["burst"] = _shot(0.22, 18.0, 0.32, 130.0, 0.38, 0.8)
+	sounds["heavy"] = _shot(0.9, 4.5, 0.22, 60.0, 0.55, 1.0)
+	sounds["minigun"] = _shot(0.08, 45.0, 0.5, 260.0, 0.2, 0.5)
+	sounds["flame"] = _shot(0.18, 12.0, 0.12, 0.0, 0.0, 0.35)
+	sounds["gl"] = _shot(0.3, 10.0, 0.15, 110.0, 0.6, 0.7)
+	sounds["rail"] = _sweep(0.35, 1800.0, 300.0, 0.35)
+	sounds["heal"] = _arp([660.0, 880.0], 0.08, 0.3)
+	sounds["armor"] = _arp([440.0, 660.0], 0.08, 0.3)
+	sounds["boost"] = _sweep(0.3, 300.0, 1400.0, 0.35)
+	sounds["gas"] = _shot(0.8, 3.0, 0.05, 0.0, 0.0, 0.4)
+	sounds["stick"] = _tone(0.05, 180.0, 60.0, 0.3)
 	for i in 16:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -94,6 +111,21 @@ func _sweep(dur: float, f0: float, f1: float, vol: float) -> AudioStreamWAV:
 		var f := lerpf(f0, f1, t / dur)
 		ph += TAU * f / RATE
 		out[i] = (1.0 if sin(ph) > 0.0 else -1.0) * 0.5 * vol * (1.0 - t / dur)
+	return _make(out)
+
+## A short rising/falling melody (flag events).
+func _arp(notes: Array, note_len: float, vol: float) -> AudioStreamWAV:
+	var n := int(note_len * notes.size() * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / RATE
+		var k := mini(int(t / note_len), notes.size() - 1)
+		var lt := t - k * note_len
+		ph += TAU * float(notes[k]) / RATE
+		var tri := 2.0 * absf(2.0 * (ph / TAU - floorf(ph / TAU + 0.5))) - 1.0
+		out[i] = tri * vol * exp(-lt * 9.0) * minf(1.0, lt / 0.005)
 	return _make(out)
 
 func _click2() -> AudioStreamWAV:

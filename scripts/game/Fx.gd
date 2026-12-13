@@ -8,6 +8,7 @@ var a := Vector2.ZERO
 var b := Vector2.ZERO
 var col := Color.WHITE
 var radius := 0.0
+var width := 2.5
 var parts := []  # each: [pos, vel, size]
 
 func setup_particles(count: int, speed: float, size: float, gravity_dir: Vector2 = Vector2.ZERO, dir: Vector2 = Vector2.ZERO) -> void:
@@ -36,8 +37,22 @@ func _draw() -> void:
 		"tracer":
 			var c := col
 			c.a = k
-			draw_line(a, b, c, 2.5)
-			draw_line(b - (b - a).normalized() * minf(40.0, a.distance_to(b)), b, Color(1, 1, 0.8, k), 3.5)
+			if width > 5.0:
+				# Railgun beam: wide glow with a white core.
+				draw_line(a, b, Color(c.r, c.g, c.b, k * 0.35), width * (1.6 - k * 0.6))
+				draw_line(a, b, c, width * 0.55)
+				draw_line(a, b, Color(1, 1, 1, k), 1.6)
+			else:
+				draw_line(a, b, c, width)
+				draw_line(b - (b - a).normalized() * minf(40.0, a.distance_to(b)), b, Color(1, 1, 0.8, k), width + 1.0)
+		"flame":
+			var age := 1.0 - k
+			for p in parts:
+				var c := Color(1, 0.95, 0.55).lerp(Color(1, 0.42, 0.08), clampf(age * 2.2, 0.0, 1.0))
+				if age > 0.6:
+					c = c.lerp(Color(0.35, 0.33, 0.33), (age - 0.6) / 0.4)
+				c.a = k * 0.9
+				draw_circle(p[0], p[2] * (0.6 + age * 1.5), c)
 		"flash":
 			draw_circle(Vector2.ZERO, radius * (0.6 + k * 0.4), Color(1, 0.9, 0.4, k))
 			draw_circle(Vector2.ZERO, radius * 0.5, Color(1, 1, 0.9, k))
